@@ -182,8 +182,8 @@ extension AccuracyReport: Codable {
         // Rebuild the old headline from its figures so the 95% claim refers to the
         // measured points. Version 1 did not record how many others were excluded.
         if version == 1, let overall {
-            verdict = AccuracyReporting.verdict(overall: overall, classes: sizeClasses)
-                + " The number of excluded points was not recorded."
+            let summary = AccuracyReporting.verdict(overall: overall, classes: sizeClasses)
+            verdict = summary + " The number of excluded points was not recorded."
         }
     }
 }
