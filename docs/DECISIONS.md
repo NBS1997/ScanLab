@@ -500,6 +500,9 @@ model such as segmentation.
 the camera picture, keep the depth readings inside the tapped object's outline, find the
 supporting surface from the other readings, and fit an upright, world-aligned box. Fuse
 only inside the box, at 3 mm. Guide coverage with a 24-direction dome around the box.
+Count a direction only after fusion updates the grid inside the box. If Finish cannot
+draw a surface inside the box, show a retry message. The full scene mesh is a fallback
+only for Scan everything.
 **Consequences:** Box fitting runs once per tap (Vision takes a fraction of a second);
 nothing per frame. The box is aligned with the world, not the part, so a long part at 45°
 gets a roomier box. The underside resting on the surface is never seen. When Vision

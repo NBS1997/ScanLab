@@ -11,6 +11,8 @@ public enum CaptureError: Error, Equatable, Sendable {
     case sessionFailed(String)
     /// Finish was tapped but no surface had been reconstructed yet.
     case nothingCaptured
+    /// A boxed sweep could not reconstruct a surface within the selected box.
+    case subjectNotCaptured
     /// The phone does not have room for the scan. Nothing was saved (NFR-9).
     case noSpace
     /// The model was built but could not be saved.
@@ -47,6 +49,9 @@ extension CaptureError: LocalizedError {
         case .nothingCaptured:
             return "Nothing was captured, so nothing was saved. Point the phone at the subject from about "
                 + "half a metre away and move slowly until the mesh appears over it."
+        case .subjectNotCaptured:
+            return "No surface was built inside the box. Try again from 20–50 cm away. "
+                + "Keep the part in view and move slowly around it."
         case .noSpace:
             return "There is not enough free space to save the scan, so nothing was saved. "
                 + "Free up some space, then try again."

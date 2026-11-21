@@ -26,6 +26,8 @@ final class SweepReceiver: NSObject, @unchecked Sendable {
 
     // Fusion (U14). Only touched on `queue`, like everything above.
     private let fusion = FusionWorker()
+    /// A picture finishing after cancel must not update the next sweep's progress.
+    private var captureID = UUID()
     private var fusionBusy = false
     private var fusedFrames = 0
     private var skippedFrames = 0
@@ -57,6 +59,7 @@ final class SweepReceiver: NSObject, @unchecked Sendable {
             lastSent = -.infinity
             hasReportedRunning = false
             fusion.reset()
+            captureID = UUID()
             fusionBusy = false
             fusedFrames = 0
             skippedFrames = 0
@@ -92,6 +95,7 @@ final class SweepReceiver: NSObject, @unchecked Sendable {
             log.info("capture", "Sweep session stopped", ["anchors": String(anchors.count), "kept": "no"])
             anchors = [:]
             fusion.reset()
+            captureID = UUID()
             picker.cancel()
             endStreams()
         }
@@ -115,7 +119,9 @@ final class SweepReceiver: NSObject, @unchecked Sendable {
     /// Draws the fused surface once every picture handed over has been fused, and adds
     /// how many pictures were skipped.
     func finishFusion() async -> FusionWorker.Outcome {
-        let skipped = await withCheckedContinuation { continuation in
+        // Finishing the worker queues the final coverage update before we read it.
+        var outcome = await fusion.finish()
+        outcome.skippedPictures = await withCheckedContinuation { continuation in
             queue.async { [self] in
                 if let dome {
                     let summary = dome.summary(cameraAt: nil)
@@ -124,8 +130,6 @@ final class SweepReceiver: NSObject, @unchecked Sendable {
                 continuation.resume(returning: skippedFrames)
             }
         }
-        var outcome = await fusion.finish()
-        outcome.skippedPictures = skipped
         return outcome
     }
 
@@ -169,19 +173,23 @@ final class SweepReceiver: NSObject, @unchecked Sendable {
         // Copied now, so the frame itself is not kept: holding frames stalls the camera.
         guard let picture = Self.fusionFrame(from: frame) else { return }
         fusionBusy = true
-        if dome != nil {
-            dome?.record(picture)
-            lastCamera = picture.cameraPosition
-            logCoverageMilestones()
-        }
-        fusion.integrate(picture) { [weak self] stats in
-            self?.queue.async { self?.pictureFused(stats) }
+        let captureID = captureID
+        fusion.integrate(picture) { [weak self] stats, contributedDepth in
+            self?.queue.async { [weak self] in
+                guard let self, self.captureID == captureID else { return }
+                self.pictureFused(stats, picture: picture, contributedDepth: contributedDepth)
+            }
         }
     }
 
-    private func pictureFused(_ stats: FusionStats) {
+    private func pictureFused(_ stats: FusionStats, picture: FusionFrame, contributedDepth: Bool) {
         fusionBusy = false
         fusedFrames = stats.framesFused
+        if dome != nil {
+            dome?.record(picture, contributedDepth: contributedDepth)
+            lastCamera = picture.cameraPosition
+            logCoverageMilestones()
+        }
         if stats.isFull && !fusionFull {
             fusionFull = true
             let details = ["blocks": String(stats.blocks), "pictures": String(stats.framesFused)]

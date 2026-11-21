@@ -41,6 +41,11 @@ and room to walk round it.
 12. [ ] Compare detail with a build 7 sweep of the same part: the boxed scan uses 3 mm
     cubes instead of 4 mm, so edges should be a little crisper.
 
+- [ ] Lock a fresh box, then hold the camera so the box is still in view but the
+  part has no usable depth. The coverage ring leaves that direction unfilled. If
+  the live wireframe shows the table, tap **Finish**. The app says **Subject not
+  captured**, offers **Try again**, and adds no scan to the library.
+
 ## Scan everything (SB-1)
 
 13. [ ] Start a new sweep and tap **Scan everything** straight away: no box, no ring,

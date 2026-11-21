@@ -27,6 +27,14 @@ public struct FusedMesh: Equatable, Sendable {
         self.piecesDropped = piecesDropped
         self.facesDropped = facesDropped
     }
+
+    /// A whole-scene sweep can fall back to the scene mesh. A boxed sweep must
+    /// produce its own surface because the scene mesh contains areas outside the box.
+    public func meshForSweep(sceneFallback: Mesh, isBoxed: Bool) throws -> Mesh {
+        if !mesh.isEmpty { return mesh }
+        if isBoxed { throw CaptureError.subjectNotCaptured }
+        return sceneFallback
+    }
 }
 
 /// Fuses depth pictures into one surface (U14, ADR-029).
@@ -45,6 +53,8 @@ public final class DepthFusion {
     /// When set, only cubes inside this box are fused (SB-7): the subject box.
     public let region: Box?
     public private(set) var stats = FusionStats()
+    /// True when the last picture updated at least one cube in the fusion grid.
+    public private(set) var lastPictureUpdatedVolume = false
     var volume: VoxelVolume
 
     public init(settings: FusionSettings = .standard, region: Box? = nil) {
@@ -56,6 +66,7 @@ public final class DepthFusion {
     /// Fuses one picture and returns how many of its readings were used.
     @discardableResult
     public func integrate(_ frame: FusionFrame) -> Int {
+        lastPictureUpdatedVolume = false
         guard frame.intrinsics.isUsable, frame.cameraPosition.isFinite, settings.voxelSize > 0,
             settings.band > 0
         else {
@@ -84,6 +95,7 @@ public final class DepthFusion {
         stats.readingsUsed += used
         stats.blocks = volume.blockCount
         stats.isFull = volume.isFull
+        lastPictureUpdatedVolume = volume.updatedThisPicture
         return used
     }
 

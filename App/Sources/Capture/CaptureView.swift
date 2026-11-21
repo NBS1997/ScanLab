@@ -293,6 +293,7 @@ private struct CaptureStateOverlay: View {
         case .permissionDenied: "Camera not allowed"
         case .sensorUnavailable: "Sweep unavailable"
         case .nothingCaptured: "Nothing captured"
+        case .subjectNotCaptured: "Subject not captured"
         case .noSpace: "Not enough space"
         case .sessionFailed, .saveFailed, .buildFailed: "Scan not saved"
         }
@@ -302,7 +303,7 @@ private struct CaptureStateOverlay: View {
         switch error {
         case .permissionDenied: "video.slash"
         case .noSpace: "externaldrive.badge.exclamationmark"
-        case .nothingCaptured: "cube.transparent"
+        case .nothingCaptured, .subjectNotCaptured: "cube.transparent"
         default: "exclamationmark.triangle"
         }
     }

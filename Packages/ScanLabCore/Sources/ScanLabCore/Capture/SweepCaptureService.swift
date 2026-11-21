@@ -109,7 +109,7 @@ public final class SweepCaptureService {
         details["reason"] = error.errorDescription ?? String(describing: error)
         // A refused permission or an empty capture is the owner's to fix, not a fault.
         switch error {
-        case .permissionDenied, .nothingCaptured, .noSpace:
+        case .permissionDenied, .nothingCaptured, .subjectNotCaptured, .noSpace:
             log.warning("capture", "Capture not saved", details)
         default:
             log.error("capture", "Capture not saved", details)

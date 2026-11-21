@@ -15,6 +15,7 @@ final class FusionWorker: @unchecked Sendable {
     struct Outcome: Sendable {
         let fused: FusedMesh
         let stats: FusionStats
+        let isBoxed: Bool
         /// Average time spent fusing one picture.
         let averageMilliseconds: Double
         /// Time spent drawing the surface at Finish.
@@ -53,12 +54,12 @@ final class FusionWorker: @unchecked Sendable {
 
     /// Fuses one picture in the background, then calls `done` (on the fusion queue)
     /// with the updated counts.
-    func integrate(_ frame: FusionFrame, done: @escaping @Sendable (FusionStats) -> Void) {
+    func integrate(_ frame: FusionFrame, done: @escaping @Sendable (FusionStats, Bool) -> Void) {
         queue.async { [self] in
             let start = ProcessInfo.processInfo.systemUptime
             fusion.integrate(frame)
             busySeconds += ProcessInfo.processInfo.systemUptime - start
-            done(fusion.stats)
+            done(fusion.stats, fusion.lastPictureUpdatedVolume)
         }
     }
 
@@ -70,12 +71,14 @@ final class FusionWorker: @unchecked Sendable {
                 let fused = fusion.makeMesh()
                 let extraction = ProcessInfo.processInfo.systemUptime - start
                 let stats = fusion.stats
+                let isBoxed = fusion.region != nil
                 let average = stats.framesFused > 0 ? busySeconds / Double(stats.framesFused) * 1_000 : 0
                 fusion = DepthFusion(settings: fusion.settings, region: fusion.region)
                 busySeconds = 0
                 continuation.resume(
                     returning: Outcome(
-                        fused: fused, stats: stats, averageMilliseconds: average, extractionSeconds: extraction))
+                        fused: fused, stats: stats, isBoxed: isBoxed, averageMilliseconds: average,
+                        extractionSeconds: extraction))
             }
         }
     }

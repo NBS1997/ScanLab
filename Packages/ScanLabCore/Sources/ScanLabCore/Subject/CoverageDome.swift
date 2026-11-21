@@ -32,9 +32,9 @@ public struct CoverageSummary: Equatable, Sendable {
 ///
 /// Picture a dome over the box, cut like an orange into 8 segments going round, and
 /// into three bands going up: the side (0–25° above the box's centre), raised (25–55°)
-/// and above (55–90°). That gives 24 patches. Each time a depth picture is fused, the
-/// camera's position says which patch it was looking from; after 3 pictures a patch is
-/// covered.
+/// and above (55–90°). That gives 24 patches. Each depth picture that updates a cube
+/// counts for the camera's direction when the box is in view. Three pictures cover a
+/// patch.
 public struct CoverageDome: Equatable, Sendable {
     public static let stepsRound = 8
     public static let rings = 3
@@ -71,11 +71,11 @@ public struct CoverageDome: Equatable, Sendable {
         return ring * Self.stepsRound + step
     }
 
-    /// Counts one fused picture, if the box's centre was in it (CD-2). Returns the patch
-    /// it counted for.
+    /// Counts a picture that contributed depth if the box's centre was in view (CD-2).
+    /// Returns the patch it counted for.
     @discardableResult
-    public mutating func record(_ frame: FusionFrame) -> Int? {
-        guard sees(frame), let patch = direction(of: frame.cameraPosition) else { return nil }
+    public mutating func record(_ frame: FusionFrame, contributedDepth: Bool) -> Int? {
+        guard contributedDepth, sees(frame), let patch = direction(of: frame.cameraPosition) else { return nil }
         counts[patch] += 1
         return patch
     }

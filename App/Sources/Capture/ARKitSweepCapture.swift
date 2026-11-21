@@ -26,8 +26,8 @@ import UIKit
 ///   `FusionWorker`, which fuses it into Core's `DepthFusion` grid in the background.
 /// - **Finish** pauses the session, merges the platform's pieces with Core's
 ///   `MeshAssembly` (kept as a fallback), then asks the worker to draw the fused
-///   surface. The fused model is returned unless fusion produced nothing (DF-7). Both
-///   are y-up metres; `SweepCaptureService` turns the result z-up and saves it.
+///   surface. Only a whole-scene sweep can fall back to the scene mesh (DF-7). Both
+///   meshes are y-up metres; `SweepCaptureService` turns the result z-up and saves it.
 @MainActor
 final class ARKitSweepCapture: LiveSweepCapturing {
     private let receiver: SweepReceiver
@@ -106,18 +106,19 @@ final class ARKitSweepCapture: LiveSweepCapturing {
         log.info("capture", "Sweep mesh assembled", assembled.report.logDetails)
         let outcome = await receiver.finishFusion()
         log.info("capture", "Fusion finished", outcome.logDetails)
+        let model = try outcome.fused.meshForSweep(sceneFallback: assembled.mesh, isBoxed: outcome.isBoxed)
         let sceneFaces = String(assembled.mesh.faceCount)
         guard !outcome.fused.mesh.isEmpty else {
             log.warning(
                 "capture", "Sweep model chosen",
                 ["source": "scene mesh", "reason": "fusion produced no surface", "faces": sceneFaces])
-            return assembled.mesh
+            return model
         }
         let fusedFaces = String(outcome.fused.mesh.faceCount)
         log.info(
             "capture", "Sweep model chosen",
             ["source": "depth fusion", "faces": fusedFaces, "scene mesh faces": sceneFaces])
-        return outcome.fused.mesh
+        return model
     }
 
     func cancel() {

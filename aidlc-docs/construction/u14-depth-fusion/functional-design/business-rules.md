@@ -22,7 +22,7 @@ a confidence) is far finer. U14 builds the sweep model from those readings inste
 | DF-4 | Pieces of surface smaller than 60 triangles, not joined to anything else, are dropped as noise. | B17 |
 | DF-5 | One depth picture is fused at a time. Pictures that arrive while the last one is still being fused are skipped and counted; the camera never waits. | NFR-F1 |
 | DF-6 | Fusion memory is capped at 12,000 blocks of 8 × 8 × 8 cubes (about 60 MB). When full, no new areas are added, existing ones keep improving, and the screen says "Detail memory full. Finish now, or start again closer to the subject." | NFR-F2 |
-| DF-7 | Finish saves the fused model. If fusion produced nothing (for example, no depth pictures arrived), the platform's scene mesh is saved instead, and the log says which was used. | SC-7 |
+| DF-7 | Finish saves the fused model. If fusion produced no surface, Scan everything uses the platform's scene mesh and logs the fallback. A boxed sweep shows a retry message and saves nothing. | SC-7, ADR-030 |
 | DF-8 | The fused model is in the platform's y-up world, in metres, so it goes through the same turn-upright, save and export path as before (SC-5). | ADR-025 |
 | DF-9 | The Capture screen shows how many depth pictures have been fused. The live wireframe still shows the platform's scene mesh as a guide to coverage. | project rule (diagnostics) |
 | DF-10 | The diagnostics log records, under `capture`: fusion settings at start, the first time memory fills, and at finish the pictures fused and skipped, readings used, blocks, average milliseconds per picture, extraction time, pieces dropped, faces, and which model was saved. | project rule (diagnostics) |

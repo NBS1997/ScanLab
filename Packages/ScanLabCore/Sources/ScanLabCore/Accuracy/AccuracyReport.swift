@@ -179,6 +179,12 @@ extension AccuracyReport: Codable {
         pointsExcluded = try container.decodeIfPresent(Int.self, forKey: .pointsExcluded)
         inlierDistanceMillimetres = try container.decodeIfPresent(Double.self, forKey: .inlierDistanceMillimetres)
         coverageRadiusMillimetres = try container.decodeIfPresent(Double.self, forKey: .coverageRadiusMillimetres)
+        // Rebuild the old headline from its figures so the 95% claim refers to the
+        // measured points. Version 1 did not record how many others were excluded.
+        if version == 1, let overall {
+            verdict = AccuracyReporting.verdict(overall: overall, classes: sizeClasses)
+                + " The number of excluded points was not recorded."
+        }
     }
 }
 

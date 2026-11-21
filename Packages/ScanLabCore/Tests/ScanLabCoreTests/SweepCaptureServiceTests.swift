@@ -103,6 +103,36 @@ struct SweepCaptureServiceTests {
         #expect(try store.scanIDs().isEmpty)
     }
 
+    @Test("an empty boxed sweep reports a retry and never saves the scene mesh")
+    func emptyBoxedSweep() async throws {
+        let service = makeService()
+        let region = Box(minimum: Vec3(-0.03, -0.03, -0.35), maximum: Vec3(0.03, 0.03, -0.25))
+        let fusion = DepthFusion(settings: .boxed, region: region)
+        fusion.integrate(SyntheticDepth.wall(depth: 0.3, confidence: 0))
+        fake.result = Result {
+            try fusion.makeMesh().meshForSweep(sceneFallback: upright(), isBoxed: true)
+        }
+        startCapturing(service)
+
+        #expect(await service.finish() == .failed(.subjectNotCaptured))
+        #expect(try store.scanIDs().isEmpty)
+    }
+
+    @Test("a whole scene may use the scene mesh and a boxed sweep uses the fused mesh")
+    func meshSourceForSweep() throws {
+        let scene = upright()
+        let empty = DepthFusion().makeMesh()
+        #expect(try empty.meshForSweep(sceneFallback: scene, isBoxed: false) == scene)
+        let region = Box(minimum: Vec3(-0.03, -0.03, -0.35), maximum: Vec3(0.03, 0.03, -0.25))
+        let fusion = DepthFusion(settings: .boxed, region: region)
+        for _ in 0..<3 {
+            fusion.integrate(SyntheticDepth.wall(depth: 0.3))
+        }
+        let fused = fusion.makeMesh()
+        #expect(!fused.mesh.isEmpty)
+        #expect(try fused.meshForSweep(sceneFallback: scene, isBoxed: true) == fused.mesh)
+    }
+
     @Test("a failure while building is reported as an error")
     func buildFails() async {
         let service = makeService()

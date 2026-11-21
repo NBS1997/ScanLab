@@ -30,7 +30,7 @@ ADR-030.
 | ID | Rule | Origin |
 |---|---|---|
 | CD-1 | The views around the box are split into 24 directions: 8 around, at three heights (side 0–25°, raised 25–55°, above 55–90° looking down). Views from more than 10° below the box's centre count for nothing. | owner feedback |
-| CD-2 | A fused picture counts for the direction the camera was in, when the box's centre is in the picture and the camera is within 1 m of it. A direction is covered after 3 such pictures. | CD-1 |
+| CD-2 | A picture counts for the direction the camera was in once it updates a cube in the fusion grid, when the box's centre is in the picture and the camera is within 1 m of it. A direction is covered after 3 such pictures. | CD-1 |
 | CD-3 | The screen shows the dome as three rings of 8 (above in the middle, side outside); covered directions fill in, the camera's current direction is outlined. | CD-1 |
 | CD-4 | The prompt points to the nearest uncovered direction: change height first ("Raise the phone and look down on it" / "Lower the phone to look at its side"), then go round ("Go round to your left" / "Go round to your right"). Once every direction is covered: "All round covered. Tap Finish when ready." Tracking and full-memory prompts come first. | CD-1 |
 | CD-5 | When coverage first reaches every direction, the phone gives a success buzz. | U09 |

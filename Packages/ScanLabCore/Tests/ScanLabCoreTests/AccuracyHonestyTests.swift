@@ -108,8 +108,11 @@ struct AccuracyHonestyTests {
         #expect(report.pointsMeasured == nil && report.pointsExcluded == nil && report.excludedShare == nil)
         #expect(report.excludedSentence == nil && report.uncoveredSentence == nil)
         #expect(report.overall?.label == "Measured surface" && report.overall?.pointCount == 900)
+        #expect(report.verdict.contains("95% of the points counted"))
+        #expect(report.verdict.contains("The number of excluded points was not recorded."))
         let saved = try AccuracyReportCodec.decode(AccuracyReportCodec.encode(makeReport(measured: 9, excluded: 1)))
         #expect(saved.version == 2 && saved.pointsMeasured == 9 && saved.pointsExcluded == 1)
+        #expect(!saved.verdict.contains("was not recorded"))
         let savedDistance = try #require(saved.inlierDistanceMillimetres)
         #expect(abs(savedDistance - 5) < 1e-9)
     }

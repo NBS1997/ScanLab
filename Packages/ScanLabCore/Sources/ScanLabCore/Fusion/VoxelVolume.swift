@@ -54,6 +54,7 @@ struct VoxelVolume {
     private(set) var weights: [Float] = []
     private(set) var stamps: [UInt16] = []
     private(set) var isFull = false
+    private(set) var updatedThisPicture = false
     /// The current picture's number. Zero is never used, because new cubes start at zero.
     private var stamp: UInt16 = 1
 
@@ -91,6 +92,7 @@ struct VoxelVolume {
 
     /// Starts a new picture: from now on each cube may change once more.
     mutating func beginPicture() {
+        updatedThisPicture = false
         // `&+` wraps from 65,535 back to 0 instead of crashing; 0 is then skipped.
         stamp &+= 1
         if stamp == 0 {
@@ -103,6 +105,7 @@ struct VoxelVolume {
     /// exist yet (DF-6).
     mutating func add(distance: Float, weight: Float, to index: VoxelIndex, maximumWeight: Float) {
         guard weight > 0, let entry = entry(for: index, creating: true), stamps[entry] != stamp else { return }
+        updatedThisPicture = true
         stamps[entry] = stamp
         let old = weights[entry]
         distances[entry] = (distances[entry] * old + distance * weight) / (old + weight)
